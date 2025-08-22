@@ -17,7 +17,7 @@ export interface Scheme {
 export interface EligibilityRule {
   field: string;
   operator: '==' | '!=' | '>=' | '<=' | '>' | '<' | 'in' | 'not_in';
-  value: any;
+  value: string | number | boolean | string[];
   condition?: 'AND' | 'OR';
 }
 

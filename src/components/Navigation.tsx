@@ -2,16 +2,24 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { Menu, X, ArrowRight } from 'lucide-react';
+import { usePathname, useRouter } from 'next/navigation';
+import { Menu, X, ArrowRight, User, LogOut } from 'lucide-react';
+import { useAuth } from '@/contexts/AuthContext';
+
 
 export default function Navigation() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+
   const pathname = usePathname();
+  const router = useRouter();
+  const { user, isAuthenticated, logout } = useAuth();
 
   const navigation = [
     { name: 'Home', href: '/' },
     { name: 'Take Quiz', href: '/quiz' },
+    { name: 'Dashboard', href: '/dashboard' },
+    { name: 'Progress', href: '/progress' },
+    { name: 'Recommendations', href: '/recommendations' }, // Added for personalized recommendations
     { name: 'Partner', href: '/partner' },
   ];
 
@@ -20,6 +28,17 @@ export default function Navigation() {
       return pathname === '/';
     }
     return pathname.startsWith(href);
+  };
+
+  const handleLogout = async () => {
+    try {
+      await logout();
+      // Ensure UI updates by navigating to home after sign out
+      router.push('/');
+      router.refresh();
+    } catch (error) {
+      console.error('Logout error:', error);
+    }
   };
 
   return (
@@ -55,15 +74,51 @@ export default function Navigation() {
             </div>
           </div>
 
-          {/* CTA Button */}
+          {/* Auth Section */}
           <div className="hidden md:block">
-            <Link
-              href="/quiz"
-              className="inline-flex items-center px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors"
-            >
-              Check Eligibility
-              <ArrowRight className="ml-2 h-4 w-4" />
-            </Link>
+            {isAuthenticated ? (
+              <div className="flex items-center space-x-4">
+                <div className="flex items-center text-sm text-gray-600">
+                  <User className="w-4 h-4 mr-2" />
+                  <span>Welcome, {user?.name || user?.email?.split('@')[0]}</span>
+                </div>
+                <Link
+                  href="/dashboard"
+                  className="px-3 py-2 text-sm font-medium text-blue-600 border border-blue-600 rounded-md hover:bg-blue-50 transition-colors"
+                >
+                  Dashboard
+                </Link>
+                <button
+                  onClick={handleLogout}
+                  className="px-3 py-2 text-sm font-medium text-gray-600 hover:text-gray-700 transition-colors"
+                >
+                  <LogOut className="w-4 h-4 mr-2" />
+                  Sign Out
+                </button>
+              </div>
+            ) : (
+              <div className="flex items-center space-x-3">
+                <Link
+                  href="/login"
+                  className="px-3 py-2 text-sm font-medium text-gray-600 hover:text-gray-700 transition-colors"
+                >
+                  Sign In
+                </Link>
+                <Link
+                  href="/signup"
+                  className="px-3 py-2 text-sm font-medium text-blue-600 border border-blue-600 rounded-md hover:bg-blue-50 transition-colors"
+                >
+                  Sign Up
+                </Link>
+                <Link
+                  href="/quiz"
+                  className="inline-flex items-center px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors"
+                >
+                  Check Eligibility
+                  <ArrowRight className="ml-2 h-4 w-4" />
+                </Link>
+              </div>
+            )}
           </div>
 
           {/* Mobile menu button */}
@@ -101,7 +156,48 @@ export default function Navigation() {
                 {item.name}
               </Link>
             ))}
-            <div className="pt-4">
+            <div className="pt-4 space-y-2">
+              {isAuthenticated ? (
+                <>
+                  <div className="px-3 py-2 text-sm text-gray-600">
+                    Welcome, {user?.name || user?.email?.split('@')[0]}
+                  </div>
+                  <Link
+                    href="/dashboard"
+                    className="block w-full text-left px-3 py-2 text-base font-medium text-blue-600 hover:text-blue-700 transition-colors"
+                    onClick={() => setIsMenuOpen(false)}
+                  >
+                    Dashboard
+                  </Link>
+                  <button
+                    onClick={() => {
+                      handleLogout();
+                      setIsMenuOpen(false);
+                    }}
+                    className="block w-full text-left px-3 py-2 text-base font-medium text-gray-600 hover:text-gray-700 transition-colors"
+                  >
+                    <LogOut className="inline w-4 h-4 mr-2" />
+                    Sign Out
+                  </button>
+                </>
+              ) : (
+                <>
+                  <Link
+                    href="/login"
+                    className="block w-full text-left px-3 py-2 text-base font-medium text-gray-600 hover:text-gray-700 transition-colors"
+                    onClick={() => setIsMenuOpen(false)}
+                  >
+                    Sign In
+                  </Link>
+                  <Link
+                    href="/signup"
+                    className="block w-full text-left px-3 py-2 text-base font-medium text-blue-600 hover:text-blue-700 transition-colors"
+                    onClick={() => setIsMenuOpen(false)}
+                  >
+                    Sign Up
+                  </Link>
+                </>
+              )}
               <Link
                 href="/quiz"
                 className="block w-full text-center px-4 py-2 bg-blue-600 text-white text-base font-medium rounded-lg hover:bg-blue-700 transition-colors"
@@ -114,6 +210,8 @@ export default function Navigation() {
           </div>
         </div>
       )}
+      
+
     </nav>
   );
 }

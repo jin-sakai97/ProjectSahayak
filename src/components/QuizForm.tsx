@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { ArrowLeft, ArrowRight, CheckCircle } from 'lucide-react';
 import { quizQuestions } from '@/data/quiz-questions';
 import { UserResponse, QuizQuestion } from '@/types';
@@ -23,7 +23,11 @@ export default function QuizForm({ onComplete, isLoading }: QuizFormProps) {
   const validateCurrentStep = (): boolean => {
     const currentErrors: Record<string, string> = {};
     
-    if (currentQuestion.required && !userResponse[currentQuestion.field]) {
+    // Required validation must allow boolean false. Only undefined/empty should block.
+    if (
+      currentQuestion.required &&
+      (userResponse[currentQuestion.field] === undefined || userResponse[currentQuestion.field] === '')
+    ) {
       currentErrors[currentQuestion.field] = 'This field is required';
     }
 
@@ -43,7 +47,7 @@ export default function QuizForm({ onComplete, isLoading }: QuizFormProps) {
     return Object.keys(currentErrors).length === 0;
   };
 
-  const handleInputChange = (field: keyof UserResponse, value: any) => {
+  const handleInputChange = (field: keyof UserResponse, value: string | number | boolean | undefined) => {
     setUserResponse(prev => ({ ...prev, [field]: value }));
     
     // Clear error when user starts typing
@@ -85,7 +89,7 @@ export default function QuizForm({ onComplete, isLoading }: QuizFormProps) {
         return (
           <input
             type="number"
-            value={value || ''}
+            value={typeof value === 'number' ? value : ''}
             onChange={(e) => handleInputChange(question.field, e.target.value ? Number(e.target.value) : undefined)}
             placeholder={question.placeholder}
             min={question.validation?.min}
@@ -99,7 +103,7 @@ export default function QuizForm({ onComplete, isLoading }: QuizFormProps) {
       case 'select':
         return (
           <select
-            value={value || ''}
+            value={typeof value === 'string' ? value : ''}
             onChange={(e) => handleInputChange(question.field, e.target.value)}
             className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
               error ? 'border-red-500' : 'border-gray-300'

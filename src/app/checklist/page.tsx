@@ -2,8 +2,9 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { WhatsApp, Download, FileText, CheckCircle, Clock, ExternalLink, ArrowLeft } from 'lucide-react';
+import { MessageCircle, FileText, CheckCircle, ArrowLeft } from 'lucide-react';
 import { UserResponse, SchemeMatch, ChecklistItem } from '@/types';
+import SaveProgressPrompt from '@/components/auth/SaveProgressPrompt';
 
 export default function ChecklistPage() {
   const router = useRouter();
@@ -11,7 +12,7 @@ export default function ChecklistPage() {
   const [matches, setMatches] = useState<SchemeMatch[]>([]);
   const [checklistItems, setChecklistItems] = useState<ChecklistItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [showWhatsAppModal, setShowWhatsAppModal] = useState(false);
+  const [showMessageModal, setShowMessageModal] = useState(false);
   const [phoneNumber, setPhoneNumber] = useState('');
 
   useEffect(() => {
@@ -110,17 +111,17 @@ export default function ChecklistPage() {
     return instructions[doc] || 'Contact relevant government office for guidance';
   };
 
-  const handleWhatsAppShare = () => {
+  const handleMessageShare = () => {
     if (!phoneNumber) return;
 
-    const message = generateWhatsAppMessage();
-    const whatsappUrl = `https://wa.me/${phoneNumber.replace(/\D/g, '')}?text=${encodeURIComponent(message)}`;
+    const message = generateMessageText();
+    const messageUrl = `https://wa.me/${phoneNumber.replace(/\D/g, '')}?text=${encodeURIComponent(message)}`;
     
-    window.open(whatsappUrl, '_blank');
-    setShowWhatsAppModal(false);
+    window.open(messageUrl, '_blank');
+    setShowMessageModal(false);
   };
 
-  const generateWhatsAppMessage = (): string => {
+  const generateMessageText = (): string => {
     let message = `🚀 *Your Government Benefits Checklist*\n\n`;
     message += `Hi! Here's your personalized checklist for ${matches.length} government schemes:\n\n`;
     
@@ -224,25 +225,25 @@ export default function ChecklistPage() {
             </div>
           </div>
 
-          {/* WhatsApp CTA */}
+          {/* Message CTA */}
           <div className="bg-green-50 border border-green-200 rounded-lg p-6 mb-8">
             <div className="flex items-center gap-4">
               <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
-                <WhatsApp className="w-6 h-6 text-green-600" />
+                                    <MessageCircle className="w-6 h-6 text-green-600" />
               </div>
               <div className="flex-1">
                 <h3 className="text-lg font-semibold text-gray-900 mb-2">
-                  Get Your Checklist on WhatsApp
+                  Get Your Checklist via Message
                 </h3>
                 <p className="text-gray-600 mb-4">
-                  Receive your personalized checklist with reminders and updates directly on WhatsApp
+                  Receive your personalized checklist with reminders and updates directly via message
                 </p>
                 <button
-                  onClick={() => setShowWhatsAppModal(true)}
+                  onClick={() => setShowMessageModal(true)}
                   className="inline-flex items-center px-6 py-3 bg-green-600 text-white font-semibold rounded-lg hover:bg-green-700 transition-colors"
                 >
-                  <WhatsApp className="w-4 h-4 mr-2" />
-                  Send to WhatsApp
+                                      <MessageCircle className="w-4 h-4 mr-2" />
+                  Send via Message
                 </button>
               </div>
             </div>
@@ -278,7 +279,7 @@ export default function ChecklistPage() {
                 <div className="ml-4">
                   <select
                     value={item.status}
-                    onChange={(e) => updateItemStatus(item.id, e.target.value as any)}
+                    onChange={(e) => updateItemStatus(item.id, e.target.value as 'pending' | 'collected' | 'not_needed')}
                     className="px-3 py-2 border border-gray-300 rounded-md text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                   >
                     <option value="pending">Pending</option>
@@ -297,25 +298,25 @@ export default function ChecklistPage() {
             Ready to apply? Make sure you have all the required documents ready.
           </p>
           <button
-            onClick={() => setShowWhatsAppModal(true)}
+            onClick={() => setShowMessageModal(true)}
             className="inline-flex items-center px-8 py-4 bg-green-600 text-white font-semibold rounded-lg hover:bg-green-700 transition-colors text-lg"
           >
-            <WhatsApp className="w-5 h-5 mr-2" />
-            Get Checklist on WhatsApp
+                                <MessageCircle className="w-5 h-5 mr-2" />
+                            Get Checklist via Message
           </button>
         </div>
       </div>
 
-      {/* WhatsApp Modal */}
-      {showWhatsAppModal && (
+              {/* Message Modal */}
+              {showMessageModal && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
           <div className="bg-white rounded-lg p-6 max-w-md w-full">
             <h3 className="text-lg font-semibold text-gray-900 mb-4">
-              Send Checklist to WhatsApp
+                              Send Checklist via Message
             </h3>
             <div className="mb-4">
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                Enter your WhatsApp number:
+                Enter your phone number:
               </label>
               <input
                 type="tel"
@@ -327,13 +328,13 @@ export default function ChecklistPage() {
             </div>
             <div className="flex gap-3">
               <button
-                onClick={() => setShowWhatsAppModal(false)}
+                onClick={() => setShowMessageModal(false)}
                 className="flex-1 px-4 py-2 text-gray-600 border border-gray-300 rounded-md hover:bg-gray-50 transition-colors"
               >
                 Cancel
               </button>
               <button
-                onClick={handleWhatsAppShare}
+                onClick={handleMessageShare}
                 disabled={!phoneNumber}
                 className="flex-1 px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
@@ -343,6 +344,9 @@ export default function ChecklistPage() {
           </div>
         </div>
       )}
+      
+      {/* Save Progress Prompt */}
+      <SaveProgressPrompt trigger="checklist_view" />
     </div>
   );
 }

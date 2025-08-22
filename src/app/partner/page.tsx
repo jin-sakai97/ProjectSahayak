@@ -163,7 +163,7 @@ export default function PartnerPage() {
               Partnership Models
             </h2>
             <p className="text-xl text-gray-600 max-w-2xl mx-auto">
-              Choose the partnership model that best fits your organization's goals
+              Choose the partnership model that best fits your organization&apos;s goals
             </p>
           </div>
 
@@ -304,8 +304,8 @@ export default function PartnerPage() {
                 </div>
               </div>
               <p className="text-gray-700 mb-4">
-                "SchemeMatch helped us reach 5,000 families in rural Maharashtra. 
-                We unlocked ₹2.5 crores in benefits with 95% success rate."
+                &quot;SchemeMatch helped us reach 5,000 families in rural Maharashtra. 
+                We unlocked ₹2.5 crores in benefits with 95% success rate.&quot;
               </p>
               <div className="text-sm text-gray-600">
                 <strong>Impact:</strong> 5,000 families, ₹2.5 crores unlocked
@@ -323,8 +323,8 @@ export default function PartnerPage() {
                 </div>
               </div>
               <p className="text-gray-700 mb-4">
-                "The platform helped us identify eligible families and track their 
-                progress. Our community outreach improved by 300%."
+                &quot;The platform helped us identify eligible families and track their 
+                progress. Our community outreach improved by 300%.&quot;
               </p>
               <div className="text-sm text-gray-600">
                 <strong>Impact:</strong> 300% improvement in outreach
@@ -342,7 +342,7 @@ export default function PartnerPage() {
               Ready to Partner?
             </h2>
             <p className="text-xl text-gray-600 max-w-2xl mx-auto">
-              Let's discuss how we can work together to create massive social impact
+              Let&apos;s discuss how we can work together to create massive social impact
             </p>
           </div>
 
@@ -451,7 +451,7 @@ export default function PartnerPage() {
                   value={formData.message}
                   onChange={(e) => handleInputChange('message', e.target.value)}
                   className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                  placeholder="Describe your organization's goals and how you'd like to partner with SchemeMatch..."
+                  placeholder="Describe your organization&apos;s goals and how you&apos;d like to partner with SchemeMatch..."
                 />
               </div>
 

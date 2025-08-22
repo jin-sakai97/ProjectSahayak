@@ -1,5 +1,7 @@
 import Link from 'next/link';
 import { ArrowRight, CheckCircle, Users, Award, Clock, FileText } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 
 export default function HomePage() {
   return (
@@ -14,25 +16,23 @@ export default function HomePage() {
               in Minutes
             </h1>
             <p className="text-xl md:text-2xl text-gray-600 mb-8 max-w-3xl mx-auto">
-              Don't miss out on thousands of rupees in benefits. Our smart matching system 
+                              Don&apos;t miss out on thousands of rupees in benefits. Our smart matching system 
               finds the right schemes for you and guides you through the application process.
             </p>
             
             {/* CTA Buttons */}
             <div className="flex flex-col sm:flex-row gap-4 justify-center mb-12">
-              <Link 
-                href="/quiz"
-                className="inline-flex items-center px-8 py-4 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition-colors text-lg"
-              >
-                Check Your Eligibility
-                <ArrowRight className="ml-2 h-5 w-5" />
-              </Link>
-              <Link 
-                href="/partner"
-                className="inline-flex items-center px-8 py-4 border-2 border-blue-600 text-blue-600 font-semibold rounded-lg hover:bg-blue-50 transition-colors text-lg"
-              >
-                Partner With Us
-              </Link>
+              <Button asChild size="lg" className="px-8 py-4 text-lg">
+                <Link href="/quiz">
+                  Check Your Eligibility
+                  <ArrowRight className="ml-2 h-5 w-5" />
+                </Link>
+              </Button>
+              <Button asChild variant="outline" size="lg" className="px-8 py-4 text-lg">
+                <Link href="/partner">
+                  Partner With Us
+                </Link>
+              </Button>
             </div>
 
             {/* Stats */}
@@ -71,35 +71,47 @@ export default function HomePage() {
           </div>
 
           <div className="grid md:grid-cols-3 gap-8">
-            <div className="text-center">
-              <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                <span className="text-2xl font-bold text-blue-600">1</span>
-              </div>
-              <h3 className="text-xl font-semibold text-gray-900 mb-2">Take the Quiz</h3>
-              <p className="text-gray-600">
-                Answer 15 simple questions about your background, income, and status
-              </p>
-            </div>
+            <Card className="text-center border-0 shadow-lg">
+              <CardHeader>
+                <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <span className="text-2xl font-bold text-blue-600">1</span>
+                </div>
+                <CardTitle className="text-xl">Take the Quiz</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <CardDescription className="text-base">
+                  Answer 15 simple questions about your background, income, and status
+                </CardDescription>
+              </CardContent>
+            </Card>
             
-            <div className="text-center">
-              <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                <span className="text-2xl font-bold text-green-600">2</span>
-              </div>
-              <h3 className="text-xl font-semibold text-gray-900 mb-2">Get Matched</h3>
-              <p className="text-gray-600">
-                Our AI instantly finds schemes you're eligible for with match scores
-              </p>
-            </div>
+            <Card className="text-center border-0 shadow-lg">
+              <CardHeader>
+                <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <span className="text-2xl font-bold text-green-600">2</span>
+                </div>
+                <CardTitle className="text-xl">Get Matched</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <CardDescription className="text-base">
+                  Our AI instantly finds schemes you&apos;re eligible for with match scores
+                </CardDescription>
+              </CardContent>
+            </Card>
             
-            <div className="text-center">
-              <div className="w-16 h-16 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                <span className="text-2xl font-bold text-purple-600">3</span>
-              </div>
-              <h3 className="text-xl font-semibold text-gray-900 mb-2">Apply & Win</h3>
-              <p className="text-gray-600">
-                Get your checklist on WhatsApp and download pre-filled forms
-              </p>
-            </div>
+            <Card className="text-center border-0 shadow-lg">
+              <CardHeader>
+                <div className="w-16 h-16 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <span className="text-2xl font-bold text-purple-600">3</span>
+                </div>
+                <CardTitle className="text-xl">Apply & Win</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <CardDescription className="text-base">
+                  Get your checklist via message and download pre-filled forms
+                </CardDescription>
+              </CardContent>
+            </Card>
           </div>
         </div>
       </section>
@@ -117,65 +129,89 @@ export default function HomePage() {
           </div>
 
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-            <div className="bg-white p-6 rounded-lg shadow-sm">
-              <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mb-4">
-                <CheckCircle className="h-6 w-6 text-blue-600" />
-              </div>
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">Smart Matching</h3>
-              <p className="text-gray-600">
-                AI-powered eligibility matching based on your unique profile
-              </p>
-            </div>
+            <Card className="shadow-sm hover:shadow-md transition-shadow">
+              <CardHeader>
+                <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mb-4">
+                  <CheckCircle className="h-6 w-6 text-blue-600" />
+                </div>
+                <CardTitle className="text-lg">Smart Matching</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <CardDescription>
+                  AI-powered eligibility matching based on your unique profile
+                </CardDescription>
+              </CardContent>
+            </Card>
 
-            <div className="bg-white p-6 rounded-lg shadow-sm">
-              <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mb-4">
-                <Clock className="h-6 w-6 text-green-600" />
-              </div>
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">Save Time</h3>
-              <p className="text-gray-600">
-                Get results in 45 seconds instead of hours of research
-              </p>
-            </div>
+            <Card className="shadow-sm hover:shadow-md transition-shadow">
+              <CardHeader>
+                <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mb-4">
+                  <Clock className="h-6 w-6 text-green-600" />
+                </div>
+                <CardTitle className="text-lg">Save Time</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <CardDescription>
+                  Get results in 45 seconds instead of hours of research
+                </CardDescription>
+              </CardContent>
+            </Card>
 
-            <div className="bg-white p-6 rounded-lg shadow-sm">
-              <div className="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center mb-4">
-                <FileText className="h-6 w-6 text-purple-600" />
-              </div>
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">Pre-filled Forms</h3>
-              <p className="text-gray-600">
-                Download application forms with your details already filled
-              </p>
-            </div>
+            <Card className="shadow-sm hover:shadow-md transition-shadow">
+              <CardHeader>
+                <div className="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center mb-4">
+                  <FileText className="h-6 w-6 text-purple-600" />
+                </div>
+                <CardTitle className="text-lg">Pre-filled Forms</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <CardDescription>
+                  Download application forms with your details already filled
+                </CardDescription>
+              </CardContent>
+            </Card>
 
-            <div className="bg-white p-6 rounded-lg shadow-sm">
-              <div className="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center mb-4">
-                <Users className="h-6 w-6 text-orange-600" />
-              </div>
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">WhatsApp Support</h3>
-              <p className="text-gray-600">
-                Get your checklist on WhatsApp with reminders and updates
-              </p>
-            </div>
+            <Card className="shadow-sm hover:shadow-md transition-shadow">
+              <CardHeader>
+                <div className="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center mb-4">
+                  <Users className="h-6 w-6 text-orange-600" />
+                </div>
+                <CardTitle className="text-lg">Message Support</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <CardDescription>
+                  Get your checklist via message with reminders and updates
+                </CardDescription>
+              </CardContent>
+            </Card>
 
-            <div className="bg-white p-6 rounded-lg shadow-sm">
-              <div className="w-12 h-12 bg-red-100 rounded-lg flex items-center justify-center mb-4">
-                <Award className="h-6 w-6 text-red-600" />
-              </div>
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">High Success Rate</h3>
-              <p className="text-gray-600">
-                Proven track record of helping families unlock benefits
-              </p>
-            </div>
+            <Card className="shadow-sm hover:shadow-md transition-shadow">
+              <CardHeader>
+                <div className="w-12 h-12 bg-red-100 rounded-lg flex items-center justify-center mb-4">
+                  <Award className="h-6 w-6 text-red-600" />
+                </div>
+                <CardTitle className="text-lg">High Success Rate</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <CardDescription>
+                  Proven track record of helping families unlock benefits
+                </CardDescription>
+              </CardContent>
+            </Card>
 
-            <div className="bg-white p-6 rounded-lg shadow-sm">
-              <div className="w-12 h-12 bg-indigo-100 rounded-lg flex items-center justify-center mb-4">
-                <CheckCircle className="h-6 w-6 text-indigo-600" />
-              </div>
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">100% Free</h3>
-              <p className="text-gray-600">
-                No hidden charges, no subscription fees, completely free
-              </p>
-            </div>
+            <Card className="shadow-sm hover:shadow-md transition-shadow">
+              <CardHeader>
+                <div className="w-12 h-12 bg-indigo-100 rounded-lg flex items-center justify-center mb-4">
+                  <CheckCircle className="h-6 w-6 text-indigo-600" />
+                </div>
+                <CardTitle className="text-lg">100% Free</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <CardDescription>
+                  No hidden charges, no subscription fees, completely free
+                </CardDescription>
+              </CardContent>
+            </Card>
           </div>
         </div>
       </section>
@@ -189,13 +225,12 @@ export default function HomePage() {
           <p className="text-xl text-blue-100 mb-8">
             Join thousands of families who have already discovered and applied to government schemes
           </p>
-          <Link 
-            href="/quiz"
-            className="inline-flex items-center px-8 py-4 bg-white text-blue-600 font-semibold rounded-lg hover:bg-gray-100 transition-colors text-lg"
-          >
-            Start Your Quiz Now
-            <ArrowRight className="ml-2 h-5 w-5" />
-          </Link>
+          <Button asChild size="lg" variant="secondary" className="px-8 py-4 text-lg">
+            <Link href="/quiz">
+              Start Your Quiz Now
+              <ArrowRight className="ml-2 h-5 w-5" />
+            </Link>
+          </Button>
         </div>
       </section>
     </div>

@@ -22,9 +22,9 @@ export class MatchingEngine {
       case '<':
         return Number(fieldValue) < Number(rule.value);
       case 'in':
-        return Array.isArray(rule.value) && rule.value.includes(fieldValue);
+        return Array.isArray(rule.value) && rule.value.includes(String(fieldValue));
       case 'not_in':
-        return Array.isArray(rule.value) && !rule.value.includes(fieldValue);
+        return Array.isArray(rule.value) && !rule.value.includes(String(fieldValue));
       default:
         return false;
     }

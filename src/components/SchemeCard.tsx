@@ -6,10 +6,9 @@ import { SchemeMatch } from '@/types';
 
 interface SchemeCardProps {
   match: SchemeMatch;
-  index: number;
 }
 
-export default function SchemeCard({ match, index }: SchemeCardProps) {
+export default function SchemeCard({ match }: SchemeCardProps) {
   const [showDetails, setShowDetails] = useState(false);
 
   const getComplexityColor = (complexity: string) => {

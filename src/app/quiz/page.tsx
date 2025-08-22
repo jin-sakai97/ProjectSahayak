@@ -27,7 +27,7 @@ export default function QuizPage() {
             Eligibility Quiz
           </h1>
           <p className="text-xl text-gray-600 max-w-2xl mx-auto">
-            Answer a few questions to discover government schemes you're eligible for. 
+            Answer a few questions to discover government schemes you&apos;re eligible for. 
             This will take about 45 seconds.
           </p>
         </div>

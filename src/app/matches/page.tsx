@@ -2,11 +2,12 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowRight, Filter, SortAsc, SortDesc, ExternalLink, Calendar, FileText, Award } from 'lucide-react';
+import { ArrowRight, Filter, SortAsc, SortDesc, MessageCircle } from 'lucide-react';
 import { schemes } from '@/data/schemes';
 import { MatchingEngine } from '@/utils/matching-engine';
 import { UserResponse, SchemeMatch } from '@/types';
 import SchemeCard from '@/components/SchemeCard';
+import SaveProgressPrompt from '@/components/auth/SaveProgressPrompt';
 
 export default function MatchesPage() {
   const router = useRouter();
@@ -54,7 +55,7 @@ export default function MatchesPage() {
 
     // Apply sorting
     filtered.sort((a, b) => {
-      let aValue: any, bValue: any;
+      let aValue: number, bValue: number;
 
       switch (sortBy) {
         case 'score':
@@ -129,7 +130,7 @@ export default function MatchesPage() {
         <div className="text-center max-w-md mx-auto px-4">
           <h1 className="text-2xl font-bold text-gray-900 mb-4">No Matches Found</h1>
           <p className="text-gray-600 mb-6">
-            We couldn't find any schemes that match your profile. Try updating your information or check back later.
+            We couldn&apos;t find any schemes that match your profile. Try updating your information or check back later.
           </p>
           <button
             onClick={() => router.push('/quiz')}
@@ -153,7 +154,7 @@ export default function MatchesPage() {
             Your Matches
           </h1>
           <p className="text-xl text-gray-600 mb-8">
-            We found {matches.length} schemes you're eligible for!
+            We found {matches.length} schemes you&apos;re eligible for!
           </p>
 
           {/* Summary Stats */}
@@ -181,7 +182,8 @@ export default function MatchesPage() {
             onClick={handleGetChecklist}
             className="inline-flex items-center px-8 py-4 bg-green-600 text-white font-semibold rounded-lg hover:bg-green-700 transition-colors text-lg mb-8"
           >
-            Get My Checklist on WhatsApp
+            <MessageCircle className="w-5 h-5 mr-2" />
+            Get My Checklist via Message
             <ArrowRight className="ml-2 h-5 w-5" />
           </button>
         </div>
@@ -232,7 +234,7 @@ export default function MatchesPage() {
               <span className="text-sm font-medium text-gray-700">Sort by:</span>
               <select
                 value={sortBy}
-                onChange={(e) => setSortBy(e.target.value as any)}
+                onChange={(e) => setSortBy(e.target.value as 'score' | 'benefit' | 'complexity')}
                 className="px-3 py-2 border border-gray-300 rounded-md text-sm"
               >
                 <option value="score">Match Score</option>
@@ -293,8 +295,8 @@ export default function MatchesPage() {
 
         {/* Scheme Cards */}
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {filteredMatches.map((match, index) => (
-            <SchemeCard key={match.scheme.id} match={match} index={index} />
+          {filteredMatches.map((match) => (
+            <SchemeCard key={match.scheme.id} match={match} />
           ))}
         </div>
 
@@ -307,11 +309,15 @@ export default function MatchesPage() {
             onClick={handleGetChecklist}
             className="inline-flex items-center px-8 py-4 bg-green-600 text-white font-semibold rounded-lg hover:bg-green-700 transition-colors text-lg"
           >
-            Get My Checklist on WhatsApp
+            <MessageCircle className="w-5 h-5 mr-2" />
+            Get My Checklist via Message
             <ArrowRight className="ml-2 h-5 w-5" />
           </button>
         </div>
       </div>
+      
+      {/* Save Progress Prompt */}
+      <SaveProgressPrompt trigger="quiz_complete" />
     </div>
   );
 }
