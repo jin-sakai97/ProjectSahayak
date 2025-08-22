@@ -487,47 +487,47 @@ export default function DashboardPage() {
               </div>
               
               {recommendations && recommendations.length > 0 ? (
-                <div className="space-y-4">
-                  {recommendations.map((rec) => (
-                    <div key={rec.scheme.id} className="p-4 bg-gradient-to-r from-purple-50 to-indigo-50 rounded-lg border border-purple-200">
-                      <div className="flex items-start justify-between">
-                        <div className="flex-1">
-                          <div className="flex items-center space-x-2 mb-2">
-                            <h4 className="font-medium text-gray-900">{rec.scheme.name}</h4>
-                            <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
-                              rec.priority === 'high' ? 'bg-red-100 text-red-800' :
-                              rec.priority === 'medium' ? 'bg-yellow-100 text-yellow-800' :
-                              'bg-green-100 text-green-800'
-                            }`}>
-                              {rec.priority.toUpperCase()}
-                            </span>
+                  <div className="space-y-4">
+                    {recommendations.map((rec) => (
+                      <div key={rec.scheme.id} className="p-4 bg-gradient-to-r from-purple-50 to-indigo-50 rounded-lg border border-purple-200">
+                        <div className="flex items-start justify-between">
+                          <div className="flex-1">
+                            <div className="flex items-center space-x-2 mb-2">
+                              <h4 className="font-medium text-gray-900">{rec.scheme.name}</h4>
+                              <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
+                                rec.priority === 'high' ? 'bg-red-100 text-red-800' :
+                                rec.priority === 'medium' ? 'bg-yellow-100 text-yellow-800' :
+                                'bg-green-100 text-green-800'
+                              }`}>
+                                {rec.priority.toUpperCase()}
+                              </span>
+                            </div>
+                            <p className="text-sm text-gray-600 mb-2">{rec.scheme.description}</p>
+                            <div className="grid grid-cols-2 gap-4 text-xs text-gray-500">
+                              <div>
+                                <span className="font-medium">AI Score:</span> {rec.matchScore}%
+                              </div>
+                              <div>
+                                <span className="font-medium">Success Rate:</span> {Math.round(rec.successProbability * 100)}%
+                              </div>
+                              <div>
+                                <span className="font-medium">Benefit:</span> ₹{rec.estimatedBenefit.toLocaleString()}
+                              </div>
+                              <div>
+                                <span className="font-medium">Risk:</span> {rec.riskAssessment.split(' - ')[0]}
+                              </div>
+                            </div>
                           </div>
-                          <p className="text-sm text-gray-600 mb-2">{rec.scheme.description}</p>
-                          <div className="grid grid-cols-2 gap-4 text-xs text-gray-500">
-                            <div>
-                              <span className="font-medium">AI Score:</span> {rec.matchScore}%
-                            </div>
-                            <div>
-                              <span className="font-medium">Success Rate:</span> {Math.round(rec.successProbability * 100)}%
-                            </div>
-                            <div>
-                              <span className="font-medium">Benefit:</span> ₹{rec.estimatedBenefit.toLocaleString()}
-                            </div>
-                            <div>
-                              <span className="font-medium">Risk:</span> {rec.riskAssessment.split(' - ')[0]}
-                            </div>
-                          </div>
+                          <button
+                            onClick={() => router.push(`/recommendations`)}
+                            className="ml-4 p-2 text-purple-600 hover:text-purple-700 transition-colors"
+                          >
+                            <Brain className="w-4 h-4" />
+                          </button>
                         </div>
-                        <button
-                          onClick={() => router.push(`/recommendations`)}
-                          className="ml-4 p-2 text-purple-600 hover:text-purple-700 transition-colors"
-                        >
-                          <Brain className="w-4 h-4" />
-                        </button>
                       </div>
-                    </div>
-                  ))}
-                </div>
+                    ))}
+                  </div>
               ) : (
                 <div className="text-center py-8">
                   <Brain className="w-12 h-12 text-gray-400 mx-auto mb-3" />

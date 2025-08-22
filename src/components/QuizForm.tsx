@@ -171,10 +171,10 @@ export default function QuizForm({ onComplete, isLoading }: QuizFormProps) {
   };
 
   return (
-    <div className="bg-white rounded-2xl shadow-xl p-8">
+    <div className="bg-white rounded-2xl shadow-xl p-10">
       {/* Progress Bar */}
-      <div className="mb-8">
-        <div className="flex justify-between items-center mb-2">
+      <div className="mb-10">
+        <div className="flex justify-between items-center mb-3">
           <span className="text-sm font-medium text-gray-700">
             Question {currentStep + 1} of {totalSteps}
           </span>
@@ -182,49 +182,49 @@ export default function QuizForm({ onComplete, isLoading }: QuizFormProps) {
             {Math.round(progress)}%
           </span>
         </div>
-        <div className="w-full bg-gray-200 rounded-full h-2">
+        <div className="w-full bg-gray-200 rounded-full h-3">
           <div
-            className="bg-blue-600 h-2 rounded-full transition-all duration-300"
+            className="bg-gradient-to-r from-blue-600 to-purple-600 h-3 rounded-full transition-all duration-300"
             style={{ width: `${progress}%` }}
           />
         </div>
       </div>
 
       {/* Question */}
-      <div className="mb-8">
-        <h2 className="text-2xl font-semibold text-gray-900 mb-6">
+      <div className="mb-10">
+        <h2 className="text-2xl font-semibold text-gray-900 mb-8">
           {currentQuestion.question}
         </h2>
         
         {renderQuestionInput(currentQuestion)}
         
         {errors[currentQuestion.field] && (
-          <p className="text-red-500 text-sm mt-2">{errors[currentQuestion.field]}</p>
+          <p className="text-red-500 text-sm mt-3">{errors[currentQuestion.field]}</p>
         )}
       </div>
 
       {/* Navigation */}
-      <div className="flex justify-between items-center">
+      <div className="flex justify-between items-center mb-8">
         <button
           type="button"
           onClick={handlePrevious}
           disabled={currentStep === 0}
-          className={`flex items-center px-6 py-3 rounded-lg border-2 transition-colors ${
+          className={`flex items-center px-6 py-3 rounded-xl border-2 transition-all duration-300 ${
             currentStep === 0
               ? 'border-gray-200 text-gray-400 cursor-not-allowed'
-              : 'border-gray-300 text-gray-700 hover:border-blue-400 hover:text-blue-600'
+              : 'border-gray-300 text-gray-700 hover:border-blue-400 hover:text-blue-600 hover:shadow-md'
           }`}
         >
           <ArrowLeft className="w-4 h-4 mr-2" />
           Previous
         </button>
 
-        <div className="flex gap-3">
+        <div className="flex gap-4">
           {!currentQuestion.required && (
             <button
               type="button"
               onClick={handleSkip}
-              className="px-6 py-3 text-gray-600 hover:text-gray-800 transition-colors"
+              className="px-6 py-3 text-gray-600 hover:text-gray-800 transition-colors font-medium"
             >
               Skip
             </button>
@@ -234,11 +234,11 @@ export default function QuizForm({ onComplete, isLoading }: QuizFormProps) {
             type="button"
             onClick={handleNext}
             disabled={isLoading}
-            className="flex items-center px-8 py-3 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex items-center px-8 py-3 bg-gradient-to-r from-blue-600 to-purple-600 text-white font-semibold rounded-xl hover:from-blue-700 hover:to-purple-700 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed shadow-lg hover:shadow-xl"
           >
             {currentStep === totalSteps - 1 ? (
               <>
-                {isLoading ? 'Processing...' : 'Get Results'}
+                {isLoading ? 'Processing...' : 'Get Results 🔗'}
                 {!isLoading && <CheckCircle className="w-4 h-4 ml-2" />}
               </>
             ) : (
@@ -253,7 +253,7 @@ export default function QuizForm({ onComplete, isLoading }: QuizFormProps) {
 
       {/* Skip Info */}
       {!currentQuestion.required && (
-        <p className="text-sm text-gray-500 text-center mt-6">
+        <p className="text-sm text-gray-500 text-center mt-8">
           This question is optional. You can skip it if you prefer not to answer.
         </p>
       )}

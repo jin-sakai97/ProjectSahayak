@@ -1,238 +1,265 @@
-import Link from 'next/link';
-import { ArrowRight, CheckCircle, Users, Award, Clock, FileText } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+'use client'
+
+import { motion } from 'framer-motion'
+import Link from 'next/link'
+import { ArrowRight, CheckCircle, Zap, Shield, Target, Users } from 'lucide-react'
+import { PremiumButton } from '@/components/ui/premium-button'
+import { PremiumCard } from '@/components/ui/premium-card'
+import { Footer } from '@/components/Footer'
+import { FlipLink } from '@/components/ui/text-effect-flipper'
+
+const features = [
+  {
+    icon: <Zap className="w-6 h-6" />,
+    title: "Smart Matching",
+    description: "AI-powered algorithm finds schemes you're most likely to qualify for"
+  },
+  {
+    icon: <Shield className="w-6 h-6" />,
+    title: "Verified Schemes",
+    description: "All schemes are verified and updated with latest requirements"
+  },
+  {
+    icon: <Target className="w-6 h-6" />,
+    title: "Personalized Results",
+    description: "Get recommendations based on your specific profile and needs"
+  },
+  {
+    icon: <Users className="w-6 h-6" />,
+    title: "Expert Support",
+    description: "Our team helps you navigate complex application processes"
+  }
+]
+
+const stats = [
+  { number: "10,000+", label: "Schemes Available" },
+  { number: "50,000+", label: "Success Stories" },
+  { number: "₹100Cr+", label: "Benefits Claimed" },
+  { number: "99%", label: "Accuracy Rate" }
+]
 
 export default function HomePage() {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-green-50">
-      {/* Hero Section */}
-      <section className="relative overflow-hidden">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 pb-16">
-          <div className="text-center">
-            <h1 className="text-4xl md:text-6xl font-bold text-gray-900 mb-6">
-              Find & Apply to
-              <span className="text-blue-600 block">Government Benefits</span>
-              in Minutes
-            </h1>
-            <p className="text-xl md:text-2xl text-gray-600 mb-8 max-w-3xl mx-auto">
-                              Don&apos;t miss out on thousands of rupees in benefits. Our smart matching system 
-              finds the right schemes for you and guides you through the application process.
-            </p>
-            
-            {/* CTA Buttons */}
-            <div className="flex flex-col sm:flex-row gap-4 justify-center mb-12">
-              <Button asChild size="lg" className="px-8 py-4 text-lg">
-                <Link href="/quiz">
-                  Check Your Eligibility
-                  <ArrowRight className="ml-2 h-5 w-5" />
-                </Link>
-              </Button>
-              <Button asChild variant="outline" size="lg" className="px-8 py-4 text-lg">
-                <Link href="/partner">
-                  Partner With Us
-                </Link>
-              </Button>
+    <div className="min-h-screen">
+                   {/* Hero Section */}
+             <section className="relative overflow-hidden bg-gradient-to-br from-gray-50 via-white to-slate-50 min-h-screen flex items-center pt-32">
+               {/* Subtle Background Elements */}
+               <div className="absolute inset-0">
+                 <motion.div
+                   className="absolute top-20 left-10 w-72 h-72 bg-blue-500/5 rounded-full blur-3xl"
+                   animate={{ x: [0, 100, 0], y: [0, -50, 0] }}
+                   transition={{ duration: 20, repeat: Infinity }}
+                 />
+                 <motion.div
+                   className="absolute bottom-20 right-10 w-96 h-96 bg-purple-600/5 rounded-full blur-3xl"
+                   animate={{ x: [0, -80, 0], y: [0, 40, 0] }}
+                   transition={{ duration: 25, repeat: Infinity }}
+                 />
+               </div>
+
+               <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+                 {/* Main Heading with FlipLink Text Flipper Effect */}
+                 <motion.div
+                   initial={{ opacity: 0, y: 30 }}
+                   animate={{ opacity: 1, y: 0 }}
+                   transition={{ duration: 0.8 }}
+                   className="mb-16"
+                 >
+                   <h1 className="text-6xl md:text-8xl font-display font-bold leading-tight mb-12 text-gray-900">
+                     Find Government Benefits You Deserve
+                   </h1>
+                   
+                   <p className="text-xl md:text-2xl text-gray-600 max-w-4xl mx-auto leading-relaxed">
+                     Discover and apply to government schemes tailored for you. 
+                     Our AI-powered platform makes finding benefits simple and fast.
+                   </p>
+                 </motion.div>
+
+                 {/* CTA Buttons */}
+                 <motion.div
+                   initial={{ opacity: 0, y: 30 }}
+                   animate={{ opacity: 1, y: 0 }}
+                   transition={{ duration: 0.8, delay: 0.2 }}
+                   className="flex flex-col sm:flex-row gap-8 justify-center items-center mb-20"
+                 >
+                   <Link href="/quiz">
+                     <PremiumButton size="xl" icon={<ArrowRight />}>
+                       Check Your Eligibility
+                     </PremiumButton>
+                   </Link>
+                   
+                   <Link href="/dashboard">
+                     <motion.button
+                       whileHover={{ scale: 1.05 }}
+                       className="px-10 py-5 text-lg font-medium text-gray-700 border-2 border-gray-300 rounded-xl hover:bg-gray-100 hover:border-gray-400 transition-all duration-300"
+                     >
+                       Explore Dashboard
+                     </motion.button>
+                   </Link>
+                 </motion.div>
+
+                 {/* Stats */}
+                 <motion.div
+                   initial={{ opacity: 0, y: 30 }}
+                   animate={{ opacity: 1, y: 0 }}
+                   transition={{ duration: 0.8, delay: 0.4 }}
+                   className="grid grid-cols-2 md:grid-cols-4 gap-10 max-w-5xl mx-auto"
+                 >
+                   {stats.map((stat, index) => (
+                     <motion.div
+                       key={stat.label}
+                       initial={{ scale: 0 }}
+                       animate={{ scale: 1 }}
+                       transition={{ duration: 0.5, delay: 0.6 + index * 0.1 }}
+                       className="text-center"
+                     >
+                       <div className="text-4xl md:text-5xl font-display font-bold bg-gradient-to-r from-blue-500 to-purple-600 bg-clip-text text-transparent mb-3">
+                         {stat.number}
+                       </div>
+                       <div className="text-gray-600 font-medium text-lg">{stat.label}</div>
+                     </motion.div>
+                   ))}
+                 </motion.div>
+               </div>
+             </section>
+
+                   {/* Features Section */}
+             <section className="py-32 bg-gray-50">
+               <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                 <motion.div
+                   initial={{ opacity: 0, y: 30 }}
+                   whileInView={{ opacity: 1, y: 0 }}
+                   transition={{ duration: 0.8 }}
+                   className="text-center mb-20"
+                 >
+                   <h2 className="text-4xl md:text-5xl font-display font-bold text-gray-900 mb-8">
+                     Why Choose <span className="gradient-text">SchemeMatch</span>?
+                   </h2>
+                   <p className="text-xl text-gray-600 max-w-3xl mx-auto leading-relaxed">
+                     We're revolutionizing how people discover and access government benefits
+                   </p>
+                 </motion.div>
+
+                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
+            {features.map((feature, index) => (
+              <motion.div
+                key={feature.title}
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: index * 0.1 }}
+              >
+                <PremiumCard>
+            <div className="text-center">
+                    <div className="w-16 h-16 bg-gradient-primary rounded-2xl flex items-center justify-center text-white mb-6 mx-auto">
+                      {feature.icon}
+              </div>
+                    <h3 className="text-xl font-display font-semibold text-gray-900 mb-4">
+                      {feature.title}
+                    </h3>
+                    <p className="text-gray-600 leading-relaxed">
+                      {feature.description}
+              </p>
+            </div>
+                </PremiumCard>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+                   {/* How It Works Section */}
+             <section className="py-32">
+               <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                 <motion.div
+                   initial={{ opacity: 0, y: 30 }}
+                   whileInView={{ opacity: 1, y: 0 }}
+                   transition={{ duration: 0.8 }}
+                   className="text-center mb-20"
+                 >
+                   <h2 className="text-4xl md:text-5xl font-display font-bold text-gray-900 mb-8">
+                     How It <span className="gradient-text">Works</span>
+                   </h2>
+                   <p className="text-xl text-gray-600 max-w-3xl mx-auto leading-relaxed">
+                     Getting your benefits is just three simple steps away
+                   </p>
+                 </motion.div>
+
+                 <div className="grid grid-cols-1 md:grid-cols-3 gap-16">
+            {[
+              {
+                step: "01",
+                title: "Take Our Quick Quiz",
+                description: "Answer a few questions about your background, income, and needs. Our smart algorithm analyzes your profile.",
+              },
+              {
+                step: "02", 
+                title: "Get Personalized Matches",
+                description: "Receive a curated list of government schemes you're eligible for, ranked by relevance and benefit amount.",
+              },
+              {
+                step: "03",
+                title: "Apply with Confidence",
+                description: "Follow our step-by-step checklist and apply directly to the schemes with all required documents.",
+              }
+            ].map((item, index) => (
+              <motion.div
+                key={item.step}
+                initial={{ opacity: 0, x: -30 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.5, delay: index * 0.2 }}
+                className="relative"
+              >
+                <div className="text-center">
+                  <div className="text-6xl font-display font-bold gradient-text mb-6">
+                    {item.step}
+              </div>
+                  <h3 className="text-2xl font-display font-semibold text-gray-900 mb-4">
+                    {item.title}
+                  </h3>
+                  <p className="text-gray-600 leading-relaxed">
+                    {item.description}
+              </p>
             </div>
 
-            {/* Stats */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-8 max-w-4xl mx-auto">
-              <div className="text-center">
-                <div className="text-3xl font-bold text-blue-600 mb-2">30+</div>
-                <div className="text-gray-600">Schemes Available</div>
-              </div>
-              <div className="text-center">
-                <div className="text-3xl font-bold text-green-600 mb-2">₹5L+</div>
-                <div className="text-gray-600">Total Benefits</div>
-              </div>
-              <div className="text-center">
-                <div className="text-3xl font-bold text-purple-600 mb-2">45s</div>
-                <div className="text-gray-600">Quiz Time</div>
-              </div>
-              <div className="text-center">
-                <div className="text-3xl font-bold text-orange-600 mb-2">100%</div>
-                <div className="text-gray-600">Free Service</div>
-              </div>
-            </div>
+                {/* Connecting Line */}
+                {index < 2 && (
+                  <div className="hidden md:block absolute top-8 -right-6 w-12 h-0.5 bg-gradient-to-r from-primary to-secondary" />
+                )}
+              </motion.div>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* How It Works */}
-      <section className="py-20 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-16">
-            <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
-              How It Works
-            </h2>
-            <p className="text-xl text-gray-600 max-w-2xl mx-auto">
-              Get your personalized benefit checklist in just 3 simple steps
-            </p>
-          </div>
+                   {/* CTA Section */}
+             <section className="py-32 bg-gradient-to-br from-gray-100 to-slate-100">
+               <div className="max-w-4xl mx-auto text-center px-4 sm:px-6 lg:px-8">
+                 <motion.div
+                   initial={{ opacity: 0, y: 30 }}
+                   whileInView={{ opacity: 1, y: 0 }}
+                   transition={{ duration: 0.8 }}
+                   className="space-y-8"
+                 >
+                   <h2 className="text-4xl md:text-5xl font-display font-bold text-gray-900">
+                     Ready to Discover Your <span className="gradient-text">Benefits</span>?
+                   </h2>
+                   <p className="text-xl text-gray-600 max-w-3xl mx-auto leading-relaxed">
+                     Join thousands of Indians who have successfully claimed government benefits through our platform
+                   </p>
+                   
+                   <div className="pt-4">
+                     <Link href="/quiz">
+                       <PremiumButton size="xl" icon={<ArrowRight />}>
+                         Start Your Journey Today
+                       </PremiumButton>
+                     </Link>
+                   </div>
+                 </motion.div>
+               </div>
+             </section>
 
-          <div className="grid md:grid-cols-3 gap-8">
-            <Card className="text-center border-0 shadow-lg">
-              <CardHeader>
-                <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <span className="text-2xl font-bold text-blue-600">1</span>
-                </div>
-                <CardTitle className="text-xl">Take the Quiz</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <CardDescription className="text-base">
-                  Answer 15 simple questions about your background, income, and status
-                </CardDescription>
-              </CardContent>
-            </Card>
-            
-            <Card className="text-center border-0 shadow-lg">
-              <CardHeader>
-                <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <span className="text-2xl font-bold text-green-600">2</span>
-                </div>
-                <CardTitle className="text-xl">Get Matched</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <CardDescription className="text-base">
-                  Our AI instantly finds schemes you&apos;re eligible for with match scores
-                </CardDescription>
-              </CardContent>
-            </Card>
-            
-            <Card className="text-center border-0 shadow-lg">
-              <CardHeader>
-                <div className="w-16 h-16 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <span className="text-2xl font-bold text-purple-600">3</span>
-                </div>
-                <CardTitle className="text-xl">Apply & Win</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <CardDescription className="text-base">
-                  Get your checklist via message and download pre-filled forms
-                </CardDescription>
-              </CardContent>
-            </Card>
-          </div>
-        </div>
-      </section>
-
-      {/* Features */}
-      <section className="py-20 bg-gray-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-16">
-            <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
-              Why Choose SchemeMatch?
-            </h2>
-            <p className="text-xl text-gray-600 max-w-2xl mx-auto">
-              We make government benefits accessible to everyone
-            </p>
-          </div>
-
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-            <Card className="shadow-sm hover:shadow-md transition-shadow">
-              <CardHeader>
-                <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mb-4">
-                  <CheckCircle className="h-6 w-6 text-blue-600" />
-                </div>
-                <CardTitle className="text-lg">Smart Matching</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <CardDescription>
-                  AI-powered eligibility matching based on your unique profile
-                </CardDescription>
-              </CardContent>
-            </Card>
-
-            <Card className="shadow-sm hover:shadow-md transition-shadow">
-              <CardHeader>
-                <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mb-4">
-                  <Clock className="h-6 w-6 text-green-600" />
-                </div>
-                <CardTitle className="text-lg">Save Time</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <CardDescription>
-                  Get results in 45 seconds instead of hours of research
-                </CardDescription>
-              </CardContent>
-            </Card>
-
-            <Card className="shadow-sm hover:shadow-md transition-shadow">
-              <CardHeader>
-                <div className="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center mb-4">
-                  <FileText className="h-6 w-6 text-purple-600" />
-                </div>
-                <CardTitle className="text-lg">Pre-filled Forms</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <CardDescription>
-                  Download application forms with your details already filled
-                </CardDescription>
-              </CardContent>
-            </Card>
-
-            <Card className="shadow-sm hover:shadow-md transition-shadow">
-              <CardHeader>
-                <div className="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center mb-4">
-                  <Users className="h-6 w-6 text-orange-600" />
-                </div>
-                <CardTitle className="text-lg">Message Support</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <CardDescription>
-                  Get your checklist via message with reminders and updates
-                </CardDescription>
-              </CardContent>
-            </Card>
-
-            <Card className="shadow-sm hover:shadow-md transition-shadow">
-              <CardHeader>
-                <div className="w-12 h-12 bg-red-100 rounded-lg flex items-center justify-center mb-4">
-                  <Award className="h-6 w-6 text-red-600" />
-                </div>
-                <CardTitle className="text-lg">High Success Rate</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <CardDescription>
-                  Proven track record of helping families unlock benefits
-                </CardDescription>
-              </CardContent>
-            </Card>
-
-            <Card className="shadow-sm hover:shadow-md transition-shadow">
-              <CardHeader>
-                <div className="w-12 h-12 bg-indigo-100 rounded-lg flex items-center justify-center mb-4">
-                  <CheckCircle className="h-6 w-6 text-indigo-600" />
-                </div>
-                <CardTitle className="text-lg">100% Free</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <CardDescription>
-                  No hidden charges, no subscription fees, completely free
-                </CardDescription>
-              </CardContent>
-            </Card>
-          </div>
-        </div>
-      </section>
-
-      {/* CTA Section */}
-      <section className="py-20 bg-blue-600">
-        <div className="max-w-4xl mx-auto text-center px-4 sm:px-6 lg:px-8">
-          <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">
-            Ready to Unlock Your Benefits?
-          </h2>
-          <p className="text-xl text-blue-100 mb-8">
-            Join thousands of families who have already discovered and applied to government schemes
-          </p>
-          <Button asChild size="lg" variant="secondary" className="px-8 py-4 text-lg">
-            <Link href="/quiz">
-              Start Your Quiz Now
-              <ArrowRight className="ml-2 h-5 w-5" />
-            </Link>
-          </Button>
-        </div>
-      </section>
+      {/* Footer */}
+      <Footer />
     </div>
-  );
+  )
 }

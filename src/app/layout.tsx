@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
-import Navigation from "@/components/Navigation";
+import { ModernNavbar } from "@/components/ModernNavbar";
 import { AuthProvider } from "@/contexts/AuthContext";
 
 const inter = Inter({ 
@@ -32,7 +32,7 @@ export default function RootLayout({
     <html lang="en" className={inter.variable}>
       <body className="font-sans antialiased" suppressHydrationWarning={true}>
         <AuthProvider>
-          <Navigation />
+          <ModernNavbar />
           {children}
         </AuthProvider>
       </body>
