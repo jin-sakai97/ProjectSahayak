@@ -4,7 +4,10 @@ import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { Menu, X, ArrowRight } from 'lucide-react'
+import { Menu, X, ArrowRight, User, LogOut, LogIn, UserPlus, LayoutDashboard } from 'lucide-react'
+import { useAuth } from '@/contexts/AuthContext'
+import LogoutConfirmation from '@/components/ui/LogoutConfirmation'
+import { ToastContainer } from '@/components/ui/Toast'
 
 // Essential navigation links - clean and minimal
 const navigation = [
@@ -17,8 +20,11 @@ const navigation = [
 export function ModernNavbar() {
   const [isOpen, setIsOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
+  const [showLogoutConfirm, setShowLogoutConfirm] = useState(false)
+  const [isLoggingOut, setIsLoggingOut] = useState(false)
   const pathname = usePathname()
-
+  const { isAuthenticated, user, logout } = useAuth()
+  
   // Handle scroll effect for navbar background
   useEffect(() => {
     const handleScroll = () => {
@@ -29,6 +35,50 @@ export function ModernNavbar() {
   }, [])
 
   const closeMobileMenu = () => setIsOpen(false)
+
+  const handleLogout = async () => {
+    try {
+      setIsLoggingOut(true);
+      console.log('🔄 Navbar logout initiated...');
+      
+      // Show toast notification
+      if ((window as any).showToast) {
+        (window as any).showToast('info', 'Logging out...');
+      }
+      
+      await logout();
+      console.log('✅ Navbar logout successful');
+      closeMobileMenu();
+      
+      // Show success toast
+      if ((window as any).showToast) {
+        (window as any).showToast('success', 'Logout successful!');
+      }
+      
+      // Redirect to home page after a short delay
+      setTimeout(() => {
+        window.location.href = '/';
+      }, 1000);
+    } catch (error) {
+      console.error('❌ Navbar logout failed:', error);
+      setIsLoggingOut(false);
+      
+      // Show error toast
+      if ((window as any).showToast) {
+        (window as any).showToast('error', 'Logout failed. Please try again.');
+      }
+      
+      // Even if logout fails, redirect to home
+      setTimeout(() => {
+        window.location.href = '/';
+      }, 2000);
+    }
+  }
+
+  const showLogoutConfirmation = () => {
+    setShowLogoutConfirm(true);
+    closeMobileMenu();
+  }
 
   return (
     <nav 
@@ -60,7 +110,7 @@ export function ModernNavbar() {
             </Link>
           </motion.div>
 
-          {/* Desktop Navigation Links - Right Side */}
+          {/* Desktop Navigation Links - Center */}
           <div className="hidden lg:flex items-center space-x-8">
             {navigation.map((item, index) => (
               <motion.div
@@ -96,8 +146,74 @@ export function ModernNavbar() {
             ))}
           </div>
 
-          {/* CTA Button and Mobile Menu Toggle */}
+          {/* Right Side - Auth Buttons & Mobile Menu */}
           <div className="flex items-center space-x-4">
+            {/* Desktop Auth Buttons */}
+            <div className="hidden lg:flex items-center space-x-3">
+              {isAuthenticated ? (
+                <>
+                  {/* Dashboard Button */}
+                  <Link href="/dashboard">
+                    <motion.button
+                      whileHover={{ scale: 1.05 }}
+                      whileTap={{ scale: 0.95 }}
+                      className="px-4 py-2 text-gray-700 hover:text-blue-600 font-medium rounded-xl hover:bg-gray-100 transition-all duration-300 flex items-center space-x-2"
+                    >
+                      <LayoutDashboard className="w-4 h-4" />
+                      <span>Dashboard</span>
+                    </motion.button>
+                  </Link>
+                  
+                  {/* User Profile Button */}
+                  <motion.button
+                    whileHover={{ scale: 1.05 }}
+                    whileTap={{ scale: 0.95 }}
+                    className="px-4 py-2 text-gray-700 hover:text-blue-600 font-medium rounded-xl hover:bg-gray-100 transition-all duration-300 flex items-center space-x-2"
+                  >
+                    <User className="w-4 h-4" />
+                    <span>{user?.email?.split('@')[0] || 'Profile'}</span>
+                  </motion.button>
+                  
+                  {/* Logout Button */}
+                  <motion.button
+                    onClick={showLogoutConfirmation}
+                    whileHover={{ scale: 1.05 }}
+                    whileTap={{ scale: 0.95 }}
+                    className="px-4 py-2 text-red-600 hover:text-red-700 font-medium rounded-xl hover:bg-red-50 transition-all duration-300 flex items-center space-x-2"
+                  >
+                    <LogOut className="w-4 h-4" />
+                    <span>Logout</span>
+                  </motion.button>
+                </>
+              ) : (
+                <>
+                  {/* Login Button */}
+                  <Link href="/login">
+                    <motion.button
+                      whileHover={{ scale: 1.05 }}
+                      whileTap={{ scale: 0.95 }}
+                      className="px-4 py-2 text-gray-700 hover:text-blue-600 font-medium rounded-xl hover:bg-gray-100 transition-all duration-300 flex items-center space-x-2"
+                    >
+                      <LogIn className="w-4 h-4" />
+                      <span>Login</span>
+                    </motion.button>
+                  </Link>
+                  
+                  {/* Sign Up Button */}
+                  <Link href="/signup">
+                    <motion.button
+                      whileHover={{ scale: 1.05 }}
+                      whileTap={{ scale: 0.95 }}
+                      className="px-4 py-2 bg-gray-900 text-white font-medium rounded-xl hover:bg-gray-800 transition-all duration-300 flex items-center space-x-2"
+                    >
+                      <UserPlus className="w-4 h-4" />
+                      <span>Sign Up</span>
+                    </motion.button>
+                  </Link>
+                </>
+              )}
+            </div>
+
             {/* CTA Button */}
             <motion.div
               initial={{ opacity: 0, x: 20 }}
@@ -105,18 +221,20 @@ export function ModernNavbar() {
               transition={{ duration: 0.6, delay: 0.4, ease: "easeOut" }}
               className="hidden lg:block"
             >
-              <Link href="/quiz">
-                <motion.button
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                  className="px-6 py-3 bg-gradient-to-r from-blue-600 to-purple-600 text-white font-medium rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 hover:from-blue-700 hover:to-purple-700"
-                >
-                  <span className="flex items-center space-x-2">
-                    <span>Get Started</span>
-                    <ArrowRight className="w-4 h-4" />
-                  </span>
-                </motion.button>
-              </Link>
+              {!isAuthenticated && (
+                <Link href="/quiz">
+                  <motion.button
+                    whileHover={{ scale: 1.05 }}
+                    whileTap={{ scale: 0.95 }}
+                    className="px-6 py-3 bg-gradient-to-r from-blue-600 to-purple-600 text-white font-medium rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 hover:from-blue-700 hover:to-purple-700"
+                  >
+                    <span className="flex items-center space-x-2">
+                      <span>Get Started</span>
+                      <ArrowRight className="w-4 h-4" />
+                    </span>
+                  </motion.button>
+                </Link>
+              )}
             </motion.div>
 
             {/* Mobile Menu Button */}
@@ -160,23 +278,100 @@ export function ModernNavbar() {
                 </Link>
               ))}
               
-              {/* Mobile CTA Button */}
+              {/* Mobile Auth Section */}
               <div className="pt-4 border-t border-gray-200">
-                <Link
-                  href="/quiz"
-                  onClick={closeMobileMenu}
-                  className="block w-full text-center px-4 py-3 bg-gradient-to-r from-blue-600 to-purple-600 text-white font-medium rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 hover:from-blue-700 hover:to-purple-700"
-                >
-                  <span className="flex items-center justify-center space-x-2">
-                    <span>Get Started</span>
-                    <ArrowRight className="w-4 h-4" />
-                  </span>
-                </Link>
+                {isAuthenticated ? (
+                  <>
+                    {/* Dashboard Link */}
+                    <Link
+                      href="/dashboard"
+                      onClick={closeMobileMenu}
+                      className="block px-4 py-3 text-base font-medium text-gray-700 hover:text-blue-600 hover:bg-gray-50 rounded-xl transition-all duration-300 mb-2"
+                    >
+                      <span className="flex items-center space-x-2">
+                        <LayoutDashboard className="w-4 h-4" />
+                        <span>Dashboard</span>
+                      </span>
+                    </Link>
+                    
+                    {/* User Profile */}
+                    <div className="px-4 py-3 text-sm text-gray-600 mb-2">
+                      <span className="flex items-center space-x-2">
+                        <User className="w-4 h-4" />
+                        <span>Welcome, {user?.email?.split('@')[0] || 'User'}</span>
+                      </span>
+                    </div>
+                    
+                    {/* Logout Button */}
+                    <button
+                      onClick={showLogoutConfirmation}
+                      className="block w-full text-left px-4 py-3 text-base font-medium text-red-600 hover:text-red-700 hover:bg-red-50 rounded-xl transition-all duration-300"
+                    >
+                      <span className="flex items-center space-x-2">
+                        <LogOut className="w-4 h-4" />
+                        <span>Logout</span>
+                      </span>
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    {/* Login Link */}
+                    <Link
+                      href="/login"
+                      onClick={closeMobileMenu}
+                      className="block px-4 py-3 text-base font-medium text-gray-700 hover:text-blue-600 hover:bg-gray-50 rounded-xl transition-all duration-300 mb-2"
+                    >
+                      <span className="flex items-center space-x-2">
+                        <LogIn className="w-4 h-4" />
+                        <span>Login</span>
+                      </span>
+                    </Link>
+                    
+                    {/* Sign Up Link */}
+                    <Link
+                      href="/signup"
+                      onClick={closeMobileMenu}
+                      className="block px-4 py-3 text-base font-medium text-gray-700 hover:text-blue-600 hover:bg-gray-50 rounded-xl transition-all duration-300"
+                    >
+                      <span className="flex items-center space-x-2">
+                        <UserPlus className="w-4 h-4" />
+                        <span>Sign Up</span>
+                      </span>
+                    </Link>
+                  </>
+                )}
               </div>
+              
+              {/* Mobile CTA Button */}
+              {!isAuthenticated && (
+                <div className="pt-4 border-t border-gray-200">
+                  <Link
+                    href="/quiz"
+                    onClick={closeMobileMenu}
+                    className="block w-full text-center px-4 py-3 bg-gradient-to-r from-blue-600 to-purple-600 text-white font-medium rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 hover:from-blue-700 hover:to-purple-700"
+                  >
+                    <span className="flex items-center justify-center space-x-2">
+                      <span>Get Started</span>
+                      <ArrowRight className="w-4 h-4" />
+                    </span>
+                  </Link>
+                </div>
+              )}
             </div>
           </motion.div>
         )}
       </AnimatePresence>
+      
+      {/* Logout Confirmation Dialog */}
+      <LogoutConfirmation
+        isOpen={showLogoutConfirm}
+        onClose={() => setShowLogoutConfirm(false)}
+        onConfirm={handleLogout}
+        isLoading={isLoggingOut}
+      />
+      
+      {/* Toast Container */}
+      <ToastContainer />
     </nav>
   )
 }

@@ -15,8 +15,8 @@ export default function QuizPage() {
     // Store user response in localStorage for now (in production, you'd use a database)
     localStorage.setItem('userResponse', JSON.stringify(userResponse));
     
-    // Redirect to matches page
-    router.push('/matches');
+    // Redirect to score page instead of matches
+    router.push('/score');
   };
 
   return (

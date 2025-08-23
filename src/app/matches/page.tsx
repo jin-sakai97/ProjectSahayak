@@ -7,7 +7,6 @@ import { schemes } from '@/data/schemes';
 import { MatchingEngine } from '@/utils/matching-engine';
 import { UserResponse, SchemeMatch } from '@/types';
 import SchemeCard from '@/components/SchemeCard';
-import SaveProgressPrompt from '@/components/auth/SaveProgressPrompt';
 
 export default function MatchesPage() {
   const router = useRouter();
@@ -313,11 +312,20 @@ export default function MatchesPage() {
             Get My Checklist via Message
             <ArrowRight className="ml-2 h-5 w-5" />
           </button>
+          
+          {/* Link back to score page */}
+          <div className="mt-6">
+            <button
+              onClick={() => router.push('/score')}
+              className="text-blue-600 hover:text-blue-700 font-medium transition-colors"
+            >
+              ← Back to Score Summary
+            </button>
+          </div>
         </div>
       </div>
       
-      {/* Save Progress Prompt */}
-      <SaveProgressPrompt trigger="quiz_complete" />
+      {/* Removed SaveProgressPrompt since we now have a dedicated score page */}
     </div>
   );
 }

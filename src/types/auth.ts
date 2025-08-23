@@ -37,6 +37,7 @@ export interface UserProfile {
   disability?: boolean;
   electricity_bill_range?: string;
   kyc_status?: boolean;
+  state?: string;
 }
 
 export interface UserQuizHistory {
@@ -77,6 +78,7 @@ export interface AuthContextType extends AuthState {
   migrationResult?: import('../services/dataMigrationService').MigrationResult | null;
   showMigrationSuccess?: boolean;
   setShowMigrationSuccess?: (show: boolean) => void;
+  refreshProfileFromQuiz: () => Promise<boolean>;
 }
 
 export interface GuestData {

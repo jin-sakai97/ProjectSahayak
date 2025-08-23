@@ -19,10 +19,13 @@ export default function SignupPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [error, setError] = useState('');
+  const [success, setSuccess] = useState('');
+  const [passwordStrength, setPasswordStrength] = useState(0);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+    setSuccess('');
 
     if (!formData.name || !formData.email || !formData.password || !formData.confirmPassword) {
       setError('Please fill in all fields');
@@ -38,20 +41,59 @@ export default function SignupPage() {
       setError('Password must be at least 6 characters long');
       return;
     }
+    
+    if (passwordStrength < 2) {
+      setError('Password is too weak. Please use a stronger password with letters, numbers, and special characters.');
+      return;
+    }
 
     try {
       await register(formData.email, formData.password, formData.name);
-      router.push('/dashboard');
+      setSuccess('Account created successfully! Redirecting to dashboard...');
+      setTimeout(() => {
+        router.push('/dashboard');
+      }, 2000);
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Failed to create account');
+      console.error('Signup error:', err);
+      let errorMessage = 'Failed to create account';
+      
+      if (err instanceof Error) {
+        // Handle specific Supabase errors
+        if (err.message.includes('User already registered')) {
+          errorMessage = 'An account with this email already exists. Please try logging in instead.';
+        } else if (err.message.includes('Invalid email')) {
+          errorMessage = 'Please enter a valid email address.';
+        } else if (err.message.includes('Password should be at least')) {
+          errorMessage = 'Password must be at least 6 characters long.';
+        } else if (err.message.includes('Email not confirmed')) {
+          errorMessage = 'Please check your email and click the confirmation link to complete registration.';
+        } else {
+          errorMessage = err.message;
+        }
+      }
+      
+      setError(errorMessage);
     }
   };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = e.target;
     setFormData(prev => ({
       ...prev,
-      [e.target.name]: e.target.value
+      [name]: value
     }));
+    
+    // Calculate password strength
+    if (name === 'password') {
+      let strength = 0;
+      if (value.length >= 6) strength++;
+      if (value.length >= 8) strength++;
+      if (/[A-Z]/.test(value)) strength++;
+      if (/[a-z]/.test(value)) strength++;
+      if (/[0-9]/.test(value)) strength++;
+      if (/[^A-Za-z0-9]/.test(value)) strength++;
+      setPasswordStrength(strength);
+    }
   };
 
   return (
@@ -70,9 +112,35 @@ export default function SignupPage() {
         <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
           <div className="bg-white py-8 px-4 shadow sm:rounded-lg sm:px-10">
             <form className="space-y-6" onSubmit={handleSubmit}>
+              {success && (
+                <div className="rounded-md bg-green-50 p-4 border border-green-200">
+                  <div className="flex">
+                    <div className="flex-shrink-0">
+                      <svg className="h-5 w-5 text-green-400" viewBox="0 0 20 20" fill="currentColor">
+                        <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                      </svg>
+                    </div>
+                    <div className="ml-3">
+                      <h3 className="text-sm font-medium text-green-800">Success!</h3>
+                      <div className="mt-2 text-sm text-green-700">{success}</div>
+                    </div>
+                  </div>
+                </div>
+              )}
+              
               {error && (
-                <div className="rounded-md bg-red-50 p-4">
-                  <div className="text-sm text-red-700">{error}</div>
+                <div className="rounded-md bg-red-50 p-4 border border-red-200">
+                  <div className="flex">
+                    <div className="flex-shrink-0">
+                      <svg className="h-5 w-5 text-red-400" viewBox="0 0 20 20" fill="currentColor">
+                        <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
+                      </svg>
+                    </div>
+                    <div className="ml-3">
+                      <h3 className="text-sm font-medium text-red-800">Registration Error</h3>
+                      <div className="mt-2 text-sm text-red-700">{error}</div>
+                    </div>
+                  </div>
                 </div>
               )}
 
@@ -153,9 +221,39 @@ export default function SignupPage() {
                     </button>
                   </div>
                 </div>
-                <p className="mt-1 text-xs text-gray-500">
-                  Must be at least 6 characters long
-                </p>
+                <div className="mt-2">
+                  <div className="flex items-center space-x-2">
+                    <div className="flex space-x-1">
+                      {[1, 2, 3, 4, 5].map((level) => (
+                        <div
+                          key={level}
+                          className={`h-2 w-8 rounded-full ${
+                            passwordStrength >= level
+                              ? level <= 2
+                                ? 'bg-red-400'
+                                : level <= 3
+                                ? 'bg-yellow-400'
+                                : level <= 4
+                                ? 'bg-blue-400'
+                                : 'bg-green-400'
+                              : 'bg-gray-200'
+                          }`}
+                        />
+                      ))}
+                    </div>
+                    <span className="text-xs text-gray-500">
+                      {passwordStrength === 0 && 'Very weak'}
+                      {passwordStrength === 1 && 'Weak'}
+                      {passwordStrength === 2 && 'Fair'}
+                      {passwordStrength === 3 && 'Good'}
+                      {passwordStrength === 4 && 'Strong'}
+                      {passwordStrength === 5 && 'Very strong'}
+                    </span>
+                  </div>
+                  <p className="mt-1 text-xs text-gray-500">
+                    Must be at least 6 characters long
+                  </p>
+                </div>
               </div>
 
               <div>
@@ -202,7 +300,14 @@ export default function SignupPage() {
                   <span className="absolute left-0 inset-y-0 flex items-center pl-3">
                     <UserPlus className="h-5 w-5 text-blue-500 group-hover:text-blue-400" />
                   </span>
-                  {isLoading ? 'Creating account...' : 'Create account'}
+                  {isLoading ? (
+                    <div className="flex items-center space-x-2">
+                      <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
+                      <span>Creating account...</span>
+                    </div>
+                  ) : (
+                    'Create account'
+                  )}
                 </button>
               </div>
             </form>

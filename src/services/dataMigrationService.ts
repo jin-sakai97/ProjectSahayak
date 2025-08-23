@@ -8,6 +8,7 @@ export interface MigrationResult {
     quizHistory?: boolean;
     savedSchemes?: boolean;
     checklistItems?: boolean;
+    profile?: boolean; // Added for profile update
   };
   errors?: string[];
 }
@@ -15,11 +16,12 @@ export interface MigrationResult {
 export class DataMigrationService {
   
   /**
-   * Migrate all guest data to authenticated user account
+   * Migrate guest data to authenticated user account
    */
   static async migrateGuestData(
     userId: string, 
-    guestData: GuestData
+    guestData: GuestData,
+    userEmail?: string
   ): Promise<MigrationResult> {
     const result: MigrationResult = {
       success: false,
@@ -70,7 +72,12 @@ export class DataMigrationService {
 
       // Update user profile with any additional data from quiz responses
       if (guestData.userResponse) {
-        await this.updateUserProfile(userId, guestData.userResponse);
+        const profileResult = await this.updateUserProfile(userId, guestData.userResponse, userEmail);
+        if (profileResult.success) {
+          result.migratedData.profile = true;
+        } else {
+          result.errors?.push(`Failed to update profile: ${profileResult.error}`);
+        }
       }
 
       result.success = result.errors?.length === 0;
@@ -169,43 +176,67 @@ export class DataMigrationService {
    */
   private static async updateUserProfile(
     userId: string,
-    userResponse: UserResponse
+    userResponse: UserResponse,
+    userEmail?: string
   ): Promise<{ success: boolean; error?: string }> {
     try {
-      // Extract profile data from user response
+      console.log('🔄 Updating user profile for:', userId);
+      console.log('📊 Raw quiz data:', userResponse);
+      
+      // Validate userResponse
+      if (!userResponse || typeof userResponse !== 'object') {
+        const error = 'Invalid user response data';
+        console.error('❌ Profile update error:', error);
+        return { success: false, error };
+      }
+
+      // Extract profile data from user response with proper value mapping
       const profileData = {
-        age: userResponse.age,
-        income_bracket: userResponse.income_bracket,
-        occupation: userResponse.occupation,
-        education_level: userResponse.education_level,
-        rural_urban: userResponse.rural_urban,
-        family_income: userResponse.family_income,
-        gender: userResponse.gender,
-        marital_status: userResponse.marital_status,
-        is_student: userResponse.is_student,
-        caste_category: userResponse.caste_category,
-        disability: userResponse.disability,
-        electricity_bill_range: userResponse.electricity_bill_range,
-        kyc_status: userResponse.kyc_status
+        age: userResponse.age || null,
+        income_bracket: userResponse.income_bracket || null,
+        occupation: userResponse.occupation ? userResponse.occupation.toLowerCase() : null, // Convert to lowercase for consistency
+        education_level: userResponse.education_level ? userResponse.education_level.toLowerCase().replace(/\s+/g, '_') : null, // Convert to snake_case
+        rural_urban: userResponse.rural_urban ? userResponse.rural_urban.toLowerCase() : null,
+        family_income: userResponse.family_income || null,
+        gender: userResponse.gender ? userResponse.gender.toLowerCase() : null,
+        marital_status: userResponse.marital_status ? userResponse.marital_status.toLowerCase() : null,
+        is_student: userResponse.is_student || false,
+        caste_category: userResponse.caste_category ? userResponse.caste_category.toLowerCase() : null,
+        disability: userResponse.disability || false,
+        electricity_bill_range: userResponse.electricity_bill_range || null,
+        kyc_status: userResponse.kyc_status || false,
+        state: userResponse.state || null
       };
+
+      // Filter out null values to avoid database issues
+      const cleanProfileData = Object.fromEntries(
+        Object.entries(profileData).filter(([_, value]) => value !== null)
+      );
+
+      console.log('📝 Mapped profile data:', profileData);
+      console.log('🧹 Cleaned profile data:', cleanProfileData);
+      console.log('📝 Processed profile data:', cleanProfileData);
 
       // Update or insert profile
       const { error } = await supabase
         .from('profiles')
         .upsert({
           id: userId,
-          profile_data: profileData,
+          email: userEmail || 'user@example.com', // Use provided email or fallback
+          state: userResponse.state || null, // Update dedicated state column
+          profile_data: cleanProfileData,
           last_active: new Date().toISOString()
         });
 
       if (error) {
-        console.error('Profile update error:', error);
+        console.error('❌ Profile update error:', error);
         return { success: false, error: error.message };
       }
 
+      console.log('✅ Profile updated successfully for user:', userId);
       return { success: true };
     } catch (error) {
-      console.error('Profile update error:', error);
+      console.error('❌ Profile update error:', error);
       return { 
         success: false, 
         error: error instanceof Error ? error.message : 'Unknown error' 
@@ -295,5 +326,91 @@ export class DataMigrationService {
     }
 
     return { itemCount, items };
+  }
+
+  /**
+   * Check if user has quiz data that can be migrated to profile
+   */
+  static async checkQuizDataForProfile(userId: string): Promise<{
+    hasQuizData: boolean;
+    quizData?: UserResponse;
+    lastQuizDate?: string;
+  }> {
+    try {
+      // Check if user has quiz history
+      const { data: quizHistory, error } = await supabase
+        .from('quiz_history')
+        .select('responses, quiz_date')
+        .eq('user_id', userId)
+        .order('quiz_date', { ascending: false })
+        .limit(1);
+
+      if (error) {
+        console.error('Error checking quiz data:', error);
+        return { hasQuizData: false };
+      }
+
+      if (quizHistory && quizHistory.length > 0) {
+        const latestQuiz = quizHistory[0];
+        return {
+          hasQuizData: true,
+          quizData: latestQuiz.responses as UserResponse,
+          lastQuizDate: latestQuiz.quiz_date
+        };
+      }
+
+      return { hasQuizData: false };
+    } catch (error) {
+      console.error('Error checking quiz data for profile:', error);
+      return { hasQuizData: false };
+    }
+  }
+
+  /**
+   * Migrate quiz data to user profile if available
+   */
+  static async migrateQuizDataToProfile(userId: string, userEmail: string): Promise<{
+    success: boolean;
+    profileUpdated: boolean;
+    error?: string;
+  }> {
+    try {
+      // Add additional validation
+      if (!userId || !userEmail) {
+        console.warn('⚠️ Skipping quiz data migration - missing userId or userEmail');
+        return { success: true, profileUpdated: false };
+      }
+
+      const quizDataCheck = await this.checkQuizDataForProfile(userId);
+      
+      if (!quizDataCheck.hasQuizData || !quizDataCheck.quizData) {
+        console.log('ℹ️ No quiz data to migrate for user:', userId);
+        return { success: true, profileUpdated: false };
+      }
+
+      console.log('🔄 Migrating quiz data to profile for user:', userId);
+      
+      const profileResult = await this.updateUserProfile(
+        userId, 
+        quizDataCheck.quizData, 
+        userEmail
+      );
+
+      if (profileResult.success) {
+        console.log('✅ Quiz data successfully migrated to profile');
+        return { success: true, profileUpdated: true };
+      } else {
+        console.error('❌ Failed to migrate quiz data to profile:', profileResult.error);
+        return { success: false, profileUpdated: false, error: profileResult.error };
+      }
+    } catch (error) {
+      console.error('❌ Error migrating quiz data to profile:', error);
+      // Return success: false but don't throw - let the calling function handle it
+      return { 
+        success: false, 
+        profileUpdated: false, 
+        error: error instanceof Error ? error.message : 'Unknown error' 
+      };
+    }
   }
 }
